@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gap Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="5" x2="4" y2="19"></line>
+            <line x1="20" y1="5" x2="20" y2="19"></line>
+            <rect x="9.5" y="7" width="5" height="10" rx="1"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">Gap Calculator</h1>
+          <p class="app-subtitle">Equal spacing</p>
+        </div>
+      </div>
+
+      <button id="resetBtn" type="button" class="btn-reset" aria-label="Reset inputs to defaults">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        <span>Reset</span>
+      </button>
+    </header>
+
+    <div class="unit-bar" role="group" aria-label="Measurement unit">
+      <button type="button" class="unit-btn is-active" data-unit="in" aria-pressed="true">Inches (in)</button>
+      <button type="button" class="unit-btn" data-unit="mm" aria-pressed="false">Millimeters (mm)</button>
+      <button type="button" class="unit-btn" data-unit="cm" aria-pressed="false">Centimeters (cm)</button>
+    </div>
+
+    <section class="panel input-panel" aria-label="Spacing inputs">
+      <div class="field-group">
+        <label for="lengthInput" class="field-label">Total Length</label>
+        <div class="input-box">
+          <input id="lengthInput" type="text" inputmode="text" value="40" autocomplete="off" class="field-input">
+          <span class="unit-suffix" data-unit-label>in</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="countInput" class="field-label">Number of Objects</label>
+        <div class="stepper-box">
+          <button id="countDecBtn" type="button" class="stepper-btn" aria-label="Decrease number of objects">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <input id="countInput" type="number" inputmode="numeric" min="0" step="1" value="8" class="field-input stepper-input">
+          <button id="countIncBtn" type="button" class="stepper-btn" aria-label="Increase number of objects">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="objectSizeInput" class="field-label">Object Width</label>
+        <div class="input-box">
+          <input id="objectSizeInput" type="text" inputmode="text" value="1/2" autocomplete="off" class="field-input">
+          <span class="unit-suffix" data-unit-label>in</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel output-panel" aria-live="polite">
+      <div class="output-header">
+        <span class="output-label">Gap Size</span>
+        <span id="precisionBadge" class="precision-badge">1/8&quot; precision</span>
+      </div>
+      <div id="gapOutputs" class="output-grid single-output">
+        <div id="middleGapCard" class="output-item">
+          <span class="output-item-label">Middle Gap</span>
+          <div id="middleGapRes" class="gap-value">--</div>
+          <span id="middleGapNote" class="output-item-note">Equal spacing</span>
+        </div>
+        <div id="betweenGapCard" class="output-item hidden">
+          <span class="output-item-label">Object Between Gap</span>
+          <div id="betweenGapRes" class="gap-value">--</div>
+          <span class="output-item-note">Clear space</span>
+        </div>
+      </div>
+      <div id="gapWarning" class="warning-banner hidden" role="alert"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
