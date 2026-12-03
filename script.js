@@ -1,9 +1,23 @@
 const CONVERSION = { mm: 1, cm: 10, in: 25.4 };
-const PRECISION_LABELS = {
-    in: '1/8" precision',
-    mm: '0.1 mm precision',
-    cm: '0.01 cm precision'
+const PRECISION_OPTIONS = {
+    in: [
+        { value: 4, label: '1/4" precision' },
+        { value: 8, label: '1/8" precision' },
+        { value: 16, label: '1/16" precision' },
+        { value: 32, label: '1/32" precision' }
+    ],
+    mm: [
+        { value: 0, label: '1 mm precision' },
+        { value: 1, label: '0.1 mm precision' },
+        { value: 2, label: '0.01 mm precision' }
+    ],
+    cm: [
+        { value: 1, label: '0.1 cm precision' },
+        { value: 2, label: '0.01 cm precision' },
+        { value: 3, label: '0.001 cm precision' }
+    ]
 };
+const DEFAULT_PRECISION = { in: 8, mm: 1, cm: 2 };
 const DEFAULTS = {
     lengthInput: "40",
     countInput: "8",
@@ -11,6 +25,7 @@ const DEFAULTS = {
 };
 
 let currentUnit = "in";
+let precisionByUnit = { ...DEFAULT_PRECISION };
 
 window.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
@@ -58,33 +73,33 @@ function parseFraction(input) {
     return (negative || (num < 0) !== (den < 0)) ? -magnitude : magnitude;
 }
 
-function toFraction(val) {
+function toFraction(val, denom = precisionByUnit.in) {
     if (!Number.isFinite(val)) return '0"';
 
     const sign = val < 0 ? "-" : "";
     const absVal = Math.abs(val);
     let whole = Math.floor(absVal);
-    let eighths = Math.round((absVal - whole) * 8);
+    let parts = Math.round((absVal - whole) * denom);
 
-    if (eighths === 8) {
+    if (parts === denom) {
         whole += 1;
-        eighths = 0;
+        parts = 0;
     }
-    if (eighths === 0) {
+    if (parts === 0) {
         return whole === 0 ? '0"' : `${sign}${whole}"`;
     }
 
     const gcd = (a, b) => (b ? gcd(b, a % b) : a);
-    const common = gcd(eighths, 8);
-    const frac = `${eighths / common}/${8 / common}`;
+    const common = gcd(parts, denom);
+    const frac = `${parts / common}/${denom / common}`;
     return whole === 0 ? `${sign}${frac}"` : `${sign}${whole} ${frac}"`;
 }
 
 function format(valMM, unit) {
     const safe = Number.isFinite(valMM) ? valMM : 0;
-    if (unit === 'in') return toFraction(safe / 25.4);
-    if (unit === 'cm') return `${(safe / 10).toFixed(2)} cm`;
-    return `${safe.toFixed(1)} mm`;
+    if (unit === 'in') return toFraction(safe / 25.4, precisionByUnit.in);
+    if (unit === 'cm') return `${(safe / 10).toFixed(precisionByUnit.cm)} cm`;
+    return `${safe.toFixed(precisionByUnit.mm)} mm`;
 }
 
 function getMM(id, unit) {
@@ -112,7 +127,13 @@ function syncUnitUI() {
     });
 
     const badge = document.getElementById('precisionBadge');
-    if (badge) badge.innerText = PRECISION_LABELS[currentUnit] || '';
+    if (badge) {
+        const opts = PRECISION_OPTIONS[currentUnit] || [];
+        badge.innerHTML = opts
+            .map((o) => `<option value="${o.value}">${o.label}</option>`)
+            .join('');
+        badge.value = String(precisionByUnit[currentUnit]);
+    }
 
     const mode = currentUnit === 'in' ? 'text' : 'decimal';
     ['lengthInput', 'objectSizeInput'].forEach((id) => {
@@ -128,7 +149,7 @@ function switchUnit(newUnit) {
         if (!el) return;
         const valMM = getMM(id, currentUnit);
         el.value = newUnit === 'in'
-            ? toFraction(valMM / 25.4).replace('"', '')
+            ? toFraction(valMM / 25.4, precisionByUnit.in).replace('"', '')
             : Number((valMM / CONVERSION[newUnit]).toFixed(2)).toString();
     });
 
@@ -199,12 +220,21 @@ function setupEventListeners() {
     document.getElementById('countDecBtn')?.addEventListener('click', () => stepCount(-1));
     document.getElementById('countIncBtn')?.addEventListener('click', () => stepCount(1));
 
+    document.getElementById('precisionBadge')?.addEventListener('change', (e) => {
+        const parsed = parseInt(e.target.value, 10);
+        if (Number.isFinite(parsed)) {
+            precisionByUnit[currentUnit] = parsed;
+            calculate();
+        }
+    });
+
     document.getElementById('resetBtn')?.addEventListener('click', () => {
         Object.entries(DEFAULTS).forEach(([id, val]) => {
             const el = document.getElementById(id);
             if (el) el.value = val;
         });
         currentUnit = "in";
+        precisionByUnit = { ...DEFAULT_PRECISION };
         syncUnitUI();
         calculate();
     });

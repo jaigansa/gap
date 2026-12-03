@@ -6,7 +6,8 @@
     --fg: #f8fafc;
     --fg-muted: #94a3b8;
     --fg-subtle: #64748b;
-    --accent-hover: #2563eb;
+    --surface-active: #1e293b;
+    --surface-hover: #24324a;
     --accent-soft: rgba(59, 130, 246, 0.14);
     --blue-bright: #60a5fa;
     --danger: #fb7185;
@@ -46,8 +47,10 @@ body {
 
 button {
     border: none;
+    outline: none;
     font-family: inherit;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     transition: background-color 0.18s ease, color 0.18s ease;
 }
 
@@ -134,8 +137,8 @@ button {
 }
 
 .unit-btn.is-active {
-    background: var(--accent-hover);
-    color: #fff;
+    background: var(--surface-active);
+    color: var(--fg);
 }
 
 /* Panels */
@@ -188,6 +191,7 @@ button {
     font-size: 1.2rem;
     font-weight: 700;
     outline: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .stepper-box {
@@ -229,7 +233,7 @@ button {
 }
 
 .stepper-btn:hover {
-    background: var(--accent-hover);
+    background: var(--surface-hover);
 }
 
 /* Output Panel */
@@ -254,14 +258,44 @@ button {
     color: var(--fg-muted);
 }
 
+.precision-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
 .precision-badge {
-    padding: 0.25rem 0.55rem;
+    appearance: none;
+    border: none;
+    outline: none;
+    padding: 0.3rem 1.55rem 0.3rem 0.65rem;
     border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--blue-bright);
+    background: var(--surface-elevated);
+    color: var(--fg-muted);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.precision-badge:hover,
+.precision-badge:focus-visible {
+    background: var(--surface-hover);
+    color: var(--fg);
+}
+
+.precision-badge option {
+    background: var(--surface);
+    color: var(--fg);
+}
+
+.precision-chevron {
+    position: absolute;
+    right: 0.55rem;
+    color: var(--fg-muted);
+    pointer-events: none;
 }
 
 .output-grid {
@@ -333,10 +367,15 @@ button {
     text-align: left;
 }
 
-button:focus-visible,
-input:focus-visible {
-    outline: 2px solid var(--fg);
-    outline-offset: 2px;
+button:focus-visible {
+    background: var(--surface-hover);
+}
+
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible {
+    outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

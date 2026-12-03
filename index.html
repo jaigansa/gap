@@ -79,7 +79,17 @@
     <section class="panel output-panel" aria-live="polite">
       <div class="output-header">
         <span class="output-label">Gap Size</span>
-        <span id="precisionBadge" class="precision-badge">1/8&quot; precision</span>
+        <div class="precision-wrap">
+          <select id="precisionBadge" class="precision-badge" aria-label="Output precision">
+            <option value="4">1/4&quot; precision</option>
+            <option value="8" selected>1/8&quot; precision</option>
+            <option value="16">1/16&quot; precision</option>
+            <option value="32">1/32&quot; precision</option>
+          </select>
+          <svg class="precision-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
       </div>
       <div id="gapOutputs" class="output-grid single-output">
         <div id="middleGapCard" class="output-item">
